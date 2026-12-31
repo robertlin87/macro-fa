@@ -1,0 +1,31 @@
+# 全局配置（分析参数 / 模型参数 / 超时 / 日志）
+
+analysis:
+  # 宏观分析的默认新闻回看窗口（小时），品种级可覆盖
+  window_hours: 72
+  # 分析结论有效期（小时），与新闻回看时长相互独立
+  valid_hours: 4
+  # 单品种送模新闻条数上限
+  news_limit: 60
+  # 新闻候选选择策略：legacy（现状对照） | event_aware_v1（P1-05 新选择器）
+  selection_policy: legacy
+  # 新闻缓存 TTL（秒）；0 表示不复用
+  news_cache_ttl_s: 1800
+  # 报价资格上限（秒）；null 表示当前未配置报价时效
+  max_quote_age_s: null
+  # 输入快照策略：required_for_eval
+  snapshot_policy: required_for_eval
+
+model:
+  provider: deepseek             # deepseek | openai | anthropic（一行配置切换）
+  name: deepseek-v4-pro          # 中转站模型名（官方直连时换 deepseek-v4-flash / deepseek-v4-pro）
+  base_url: https://tokease.cn/v1
+  temperature: 0.1               # 宏观分析需稳定输出，低温度
+  max_tokens: 4000               # 单步链每步上限；单调用变体时调大
+  max_retries: 2                 # 单步 API 调用重试次数（不含 repair）
+
+api:
+  timeout_s: 60
+
+app:
+  log_level: INFO

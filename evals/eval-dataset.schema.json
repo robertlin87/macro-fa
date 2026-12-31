@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EvalDataset",
+  "description": "考题集 schema（兼容版）：必填字段与 master doc 一致（已有记录可直接载入），可选扩展字段支持机器打分与溯源。冻结后调优期间禁止修改数据集。",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "date", "asset", "context", "your_judgment", "actual_outcome"],
+    "properties": {
+      "id": { "type": "string", "description": "唯一标识，如 'eval-001'" },
+      "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "分析日期（当日可得信息的截止日）" },
+      "asset": { "type": "string", "enum": ["EURUSD", "XAUUSD", "SPX500", "BTCUSD", "USDJPY"] },
+      "source_ref": { "type": "string", "description": "溯源：指向 data/eval/raw/ 的原始记录编号，如 'raw/RAW-001'" },
+      "context": {
+        "type": "object",
+        "description": "当日的新闻和数据（硬约束：只允许当日实际可得的信息）",
+        "required": ["news_summary", "macro_snapshot"],
+        "properties": {
+          "news_summary": { "type": "string", "description": "当日核心新闻的简洁汇总" },
+          "macro_snapshot": {
+            "type": "object",
+            "description": "当日关键宏观指标值（键值对）",
+            "additionalProperties": { "type": ["string", "number"] }
+          },
+          "market_snapshot": {
+            "type": "object",
+            "description": "可选扩展：当日市场现价快照（机器打分/重现用）",
+            "properties": {
+              "as_of": { "type": "string", "description": "快照时间 ISO 8601（UTC）" }
+            },
+            "additionalProperties": { "type": "number" }
+          }
+        }
+      },
+      "your_judgment": {
+        "type": "object",
+        "description": "开发者当日的分析判断（标准答案，必须经开发者逐条确认）",
+        "required": ["direction", "confidence", "dominant_factor"],
+        "properties": {
+          "direction": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 100 },
+          "dominant_factor": { "type": "string" },
+          "supporting_factors": { "type": "array", "items": { "type": "string" } },
+          "opposing_factors": { "type": "array", "items": { "type": "string" } },
+          "reasoning_chain": { "type": "array", "items": { "type": "string" } },
+          "key_assumptions": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "actual_outcome": { "type": "string", "description": "实际走势回顾（文本，如 '黄金从2650跌至2580，方向判断正确'）" },
+      "outcome_horizons": {
+        "type": "object",
+        "description": "可选扩展：结构化结果（机器打分用；缺则从 FRED 日线补 24h）",
+        "properties": {
+          "4h": { "$ref": "#/definitions/horizonOutcome" },
+          "24h": { "$ref": "#/definitions/horizonOutcome" },
+          "7d": { "$ref": "#/definitions/horizonOutcome" }
+        }
+      },
+      "tags": { "type": "array", "items": { "type": "string" }, "description": "场景标签，如 ['cpi-week', 'rate-differential']" },
+      "quality_flags": { "type": "array", "items": { "type": "string" }, "description": "质量标记，如 ['data-only']（仅数据无新闻）" }
+    }
+  },
+  "definitions": {
+    "horizonOutcome": {
+      "type": "object",
+      "required": ["direction", "pct_change"],
+      "properties": {
+        "direction": { "type": "string", "enum": ["up", "down", "flat"] },
+        "pct_change": { "type": "number" }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "macro-fa"
+version = "0.1.0"
+description = "FA 宏观分析 AI 引擎 Phase 1：LLM 按开发者框架输出宏观多空判断（核心引擎验证实验）"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "anthropic>=0.40",          # 主 LLM 后端（claude-opus-5-5）
+    "openai>=1.40",             # 备用 LLM 后端（GPT-4o）
+    "pydantic>=2.8",            # 输出契约 / 配置校验
+    "PyYAML>=6.0",              # config.yaml / symbols.yaml
+    "click>=8.1",               # CLI
+    "httpx>=0.27",              # provider HTTP 客户端
+    "fredapi>=0.5",             # FRED 宏观数据
+    "psycopg[binary]>=3.2",     # PostgreSQL
+    "langfuse>=3.0",            # 可观测性（v3 自托管）
+    "python-dotenv>=1.0",       # .env
+    "tenacity>=9.0",            # 重试
+    "fastapi>=0.115",           # Phase 4 只读查询 API
+    "uvicorn>=0.30",            # ASGI 服务器
+]
+
+[project.optional-dependencies]
+# FinBERT 情绪预过滤（opt-in：需 Python 3.13 + torch wheel + HF 模型下载，默认不装）
+finbert = [
+    "transformers>=4.40",
+    "torch>=2.3",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+macro-fa = "macro_fa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["macro_fa*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = [
+    "slow: 需要真实 API/网络/模型的慢测试（默认跳过，-m slow 手动运行）",
+]

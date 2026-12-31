@@ -1,0 +1,27 @@
+# 密钥
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# 运行时数据（data/ 整体不入库；eval-dataset.json 在 evals/ 下版本管理）
+data/cache/
+data/analysis_log/
+data/eval/prices/
+data/eval/raw/
+data/runs/
+data/snapshots/
+data/publications/
+
+# 报告快照（归档对比用，不入库）
+reports/snapshots/
+
+# Node（promptfoo）
+node_modules/
+
+# 编辑器本地配置
+.vscode/

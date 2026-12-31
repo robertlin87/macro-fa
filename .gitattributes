@@ -1,0 +1,5 @@
+# 统一 LF 行尾：prompt 缓存前缀字节稳定性 + JSON/YAML fixture 一致性（W1 首提交前就位）
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
